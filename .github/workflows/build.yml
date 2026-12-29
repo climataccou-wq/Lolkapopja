@@ -9,6 +9,14 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
-      - run: gradle build
+      - name: build
+        run: |
+          if [ -f gravity-arrows.zip ]; then unzip -o gravity-arrows.zip -d project; fi
+          F=$(find . -name build.gradle | head -n1)
+          if [ -z "$F" ]; then echo "Нет build.gradle! Файлы в репозитории:"; ls -R; exit 1; fi
+          cd "$(dirname "$F")"
+          gradle build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
-        with: { name: gravarrows-jar, path: build/libs/*.jar }
+        with: { name: gravarrows-jar, path: out/*.jar }
